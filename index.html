@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ADIN Probability Lab — see chance clearly, in simple words</title>
+<meta name="description" content="Dice, coins, cards and the birthday paradox: exact probability maths next to honest simulation, so you can see how chance really behaves. Free, offline, private.">
+<style>
+:root{--bg:#0d0b16;--card:#17142a;--card2:#1e1a36;--text:#f4f2fb;--muted:#ada6c9;--line:#2e2950;--accent:#ffb84d;--accent2:#8b7bff;--good:#3ddc97;--warn:#ffcf6b;--bad:#ff7a7a;--radius:16px}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 500px at 85% -10%,#3a2a6e 0,transparent 60%),radial-gradient(700px 400px at 0 0,#4a2f14 0,transparent 55%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:1020px;margin:0 auto;padding:0 16px 64px}
+header{padding:28px 0 4px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:800;letter-spacing:.14em}.logo span{color:var(--accent)}
+.hero{text-align:center;padding:34px 0 8px}
+.hero h1{font-size:clamp(30px,6vw,50px);line-height:1.12;margin:0 0 12px}
+.hero p{color:var(--muted);max-width:690px;margin:0 auto;font-size:clamp(15px,2.4vw,19px)}
+.badges{margin-top:18px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.badge{border:1px solid var(--line);background:rgba(23,20,42,.85);color:var(--muted);border-radius:999px;padding:5px 13px;font-size:13px}
+section{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:var(--radius);padding:22px;margin-top:22px}
+h2{margin:0 0 4px;font-size:clamp(21px,4vw,27px)}
+.sub{color:var(--muted);margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+label{display:block;font-size:13.5px;color:var(--muted);margin-bottom:5px}
+input,select{width:100%;background:#100d22;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font-size:16px}
+input:focus,select:focus{outline:2px solid var(--accent2);outline-offset:1px}
+input[type=range]{padding:0;accent-color:var(--accent)}
+.big{font-size:clamp(36px,8vw,56px);font-weight:800;line-height:1.05}
+.big small{font-size:16px;color:var(--muted);font-weight:600}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:16px}
+.stat{background:#100d22;border:1px solid var(--line);border-radius:12px;padding:13px 15px}
+.stat .v{font-size:21px;font-weight:800}
+.stat .k{font-size:12.5px;color:var(--muted)}
+button{background:var(--accent);color:#2a1a00;border:0;border-radius:11px;padding:11px 18px;font-weight:700;font-size:15px;cursor:pointer}
+button:hover{background:#ffc978}
+button.ghost{background:transparent;color:var(--text);border:1px solid var(--line)}
+button.ghost:hover{border-color:var(--accent2)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+.chart{margin-top:18px;display:grid;gap:5px}
+.row{display:grid;grid-template-columns:44px 1fr 118px;gap:10px;align-items:center;font-size:13.5px}
+.row .lab{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.row .val{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.track{position:relative;height:18px;background:#100d22;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--accent2),var(--accent));border-radius:5px}
+.simmark{position:absolute;top:0;bottom:0;width:3px;background:var(--good);box-shadow:0 0 6px var(--good)}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:10px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.verdict{border-radius:12px;padding:13px 16px;margin-top:14px;border:1px solid var(--line);background:#100d22}
+.verdict b{font-size:17px}
+.honest{font-size:13.5px;color:var(--warn);background:rgba(255,207,107,.07);border:1px solid rgba(255,207,107,.25);border-radius:10px;padding:9px 12px;margin-top:14px}
+ul.tips{margin:8px 0 0;padding-left:20px;color:var(--muted)}
+ul.tips b{color:var(--text)}
+table{width:100%;border-collapse:collapse;margin-top:8px;font-size:15px}
+th,td{padding:10px 8px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.05em}
+.tablewrap{overflow-x:auto}
+.quizq{font-size:17px;font-weight:700;margin:6px 0 10px}
+.opts{display:grid;gap:9px}
+.opt{text-align:left;background:#100d22;color:var(--text);border:1px solid var(--line);font-weight:600}
+.opt:hover{border-color:var(--accent2);background:#151132}
+.opt.right{border-color:var(--good);background:rgba(61,220,151,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,122,122,.12)}
+footer{color:var(--muted);text-align:center;margin-top:34px;font-size:14px}
+footer a{color:var(--accent2)}
+@media(max-width:560px){.row{grid-template-columns:34px 1fr 92px;font-size:12.5px}section{padding:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">ADIN <span>·</span> PROBABILITY LAB</div>
+  <div class="badge">Free · Offline · No account</div>
+</header>
+
+<div class="hero">
+  <h1>Chance, without the lies.</h1>
+  <p>Why is 7 the most common dice roll? Why do 23 people almost always share a birthday?
+  Why is a coin never “due”? Exact maths on one side, honest simulation on the other — watch them agree.</p>
+  <div class="badges">
+    <span class="badge">🎲 Dice</span><span class="badge">🪙 Coins</span><span class="badge">🃏 Cards</span>
+    <span class="badge">🎂 Birthday paradox</span><span class="badge">⚖️ Fair price</span>
+  </div>
+</div>
+
+<section id="dice">
+  <h2>1 · Dice lab</h2>
+  <p class="sub">Pick your dice. The bars are the <b>exact</b> chances — counted from every possible roll, not guessed.
+  Then press simulate and watch real random rolls (green marks) crawl toward the truth.</p>
+  <div class="grid">
+    <div><label for="dCount">How many dice?</label>
+      <select id="dCount"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+    <div><label for="dSides">Sides on each die</label>
+      <select id="dSides"><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option><option>20</option></select></div>
+    <div><label for="dTarget">Target sum (at least this)</label>
+      <input id="dTarget" type="number" value="10" min="1" max="120"></div>
+    <div><label for="dRuns">Simulation rolls</label>
+      <select id="dRuns"><option>100</option><option>1000</option><option selected>10000</option><option>100000</option></select></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v" id="dMost">—</div><div class="k">most likely sum</div></div>
+    <div class="stat"><div class="v" id="dMean">—</div><div class="k">average sum (exact)</div></div>
+    <div class="stat"><div class="v" id="dAtLeast">—</div><div class="k" id="dAtLeastK">chance of target or more</div></div>
+    <div class="stat"><div class="v" id="dExact">—</div><div class="k" id="dExactK">chance of exactly target</div></div>
+  </div>
+  <div class="chart" id="dChart"></div>
+  <div class="legend"><span><span class="dot" style="background:linear-gradient(90deg,var(--accent2),var(--accent))"></span>exact chance</span>
+  <span><span class="dot" style="background:var(--good)"></span>simulated share</span></div>
+  <div class="btns"><button id="dSim">▶ Simulate rolls</button><span id="dSimNote" style="color:var(--muted)"></span></div>
+  <div class="verdict" id="dVerdict"></div>
+</section>
+
+<section id="coin">
+  <h2>2 · Coin &amp; streaks — the “due” myth</h2>
+  <p class="sub">A fair coin has no memory. After five heads, the next flip is still 50/50.
+  But long streaks somewhere in many flips are normal — here is exactly how normal.</p>
+  <div class="grid">
+    <div><label for="cFlips">Number of flips</label><input id="cFlips" type="number" value="20" min="1" max="200"></div>
+    <div><label for="cHeads">Heads you ask about (at least)</label><input id="cHeads" type="number" value="14" min="0" max="200"></div>
+    <div><label for="cStreak">Streak length (heads in a row)</label><input id="cStreak" type="number" value="5" min="1" max="30"></div>
+    <div><label for="cBias">Coin fairness — heads chance: <b id="cBiasV">50%</b></label>
+      <input id="cBias" type="range" min="1" max="99" value="50"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v" id="cAtLeast">—</div><div class="k" id="cAtLeastK">chance of that many heads or more</div></div>
+    <div class="stat"><div class="v" id="cExactly">—</div><div class="k" id="cExactlyK">chance of exactly that many</div></div>
+    <div class="stat"><div class="v" id="cExpected">—</div><div class="k">expected heads</div></div>
+    <div class="stat"><div class="v" id="cStreakP">—</div><div class="k" id="cStreakK">chance a streak appears somewhere</div></div>
+  </div>
+  <div class="chart" id="cChart"></div>
+  <div class="verdict" id="cVerdict"></div>
+</section>
+
+<section id="cards">
+  <h2>3 · Cards — drawing without putting back</h2>
+  <p class="sub">Every card you take changes what is left. This is the exact maths for a standard 52-card deck —
+  the same maths behind poker odds and “will I draw an ace?”</p>
+  <div class="grid">
+    <div><label for="kKind">Cards you want</label>
+      <select id="kKind">
+        <option value="4" selected>Aces (4 in deck)</option>
+        <option value="4">Kings (4 in deck)</option>
+        <option value="12">Face cards J/Q/K (12)</option>
+        <option value="13">Hearts (13)</option>
+        <option value="26">Red cards (26)</option>
+        <option value="1">One exact card, e.g. Ace of Spades (1)</option>
+      </select></div>
+    <div><label for="kDraw">Cards you draw</label><input id="kDraw" type="number" value="5" min="1" max="52"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v" id="kAtLeastOne">—</div><div class="k">chance of at least one</div></div>
+    <div class="stat"><div class="v" id="kNone">—</div><div class="k">chance of none at all</div></div>
+    <div class="stat"><div class="v" id="kExpected">—</div><div class="k">expected number in your hand</div></div>
+    <div class="stat"><div class="v" id="kAll">—</div><div class="k" id="kAllK">chance every card is one</div></div>
+  </div>
+  <div class="chart" id="kChart"></div>
+  <div class="verdict" id="kVerdict"></div>
+</section>
+
+<section id="birthday">
+  <h2>4 · The birthday paradox</h2>
+  <p class="sub">How many people before two probably share a birthday? Most people guess 100+.
+  The real answer is 23 — because every pair of people is a new chance to match.</p>
+  <div class="grid">
+    <div><label for="bPeople">People in the room: <b id="bPeopleV">23</b></label>
+      <input id="bPeople" type="range" min="2" max="80" value="23"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v" id="bProb">—</div><div class="k">chance two share a birthday</div></div>
+    <div class="stat"><div class="v" id="bPairs">—</div><div class="k">pairs of people (each can match)</div></div>
+    <div class="stat"><div class="v" id="bFor99">—</div><div class="k">people needed for 99%+</div></div>
+  </div>
+  <div class="chart" id="bChart"></div>
+  <div class="btns"><button id="bSim">▶ Simulate 10,000 rooms</button><span id="bSimNote" style="color:var(--muted)"></span></div>
+  <div class="honest">Honest note: this assumes birthdays spread evenly over 365 days. Real birthdays cluster a little by season, which makes matches slightly <i>more</i> likely, not less.</div>
+</section>
+
+<section id="fair">
+  <h2>5 · Fair price — is this game worth it?</h2>
+  <p class="sub">Every game, lottery and bet has a hidden number: its <b>expected value</b> — what you get back
+  on average per play. If the price is above it, the house keeps the difference. Type your own game:</p>
+  <div class="grid">
+    <div><label for="fChance">Chance to win (%)</label><input id="fChance" type="number" value="16.67" min="0" max="100" step="0.01"></div>
+    <div><label for="fPrize">Prize if you win ($)</label><input id="fPrize" type="number" value="5" min="0" step="0.5"></div>
+    <div><label for="fPrice">Price to play ($)</label><input id="fPrice" type="number" value="1" min="0" step="0.5"></div>
+  </div>
+  <div class="stats">
+    <div class="stat"><div class="v" id="fEV">—</div><div class="k">expected value per play</div></div>
+    <div class="stat"><div class="v" id="fFair">—</div><div class="k">fair price (break-even)</div></div>
+    <div class="stat"><div class="v" id="fEdge">—</div><div class="k">house edge at your price</div></div>
+    <div class="stat"><div class="v" id="f100">—</div><div class="k">expected result after 100 plays</div></div>
+  </div>
+  <div class="verdict" id="fVerdict"></div>
+  <div class="honest">Educational maths only — not gambling or financial advice. “Expected” is the long-run average; any single play can still win or lose everything.</div>
+</section>
+
+<section id="learn">
+  <h2>6 · Probability in simple words</h2>
+  <ul class="tips">
+    <li><b>Probability is a share of all futures.</b> Two dice have 36 equally likely futures; 6 of them sum to 7, so 7 has a 6/36 = 16.7% chance. Nothing mystical — just counting.</li>
+    <li><b>Independent events forget.</b> Coins and dice have no memory, so “due” is a story your brain tells. Cards are different: drawn cards leave the deck, so the future really does change.</li>
+    <li><b>Simulation crawls toward truth.</b> 100 rolls can look crazy; 100,000 rolls hug the exact bars. That crawl is the law of large numbers — and why casinos trust it.</li>
+    <li><b>Pairs explode.</b> 23 people make 253 pairs. Any pair matching is enough — that is the whole birthday “paradox”.</li>
+    <li><b>Expected value is the price tag of chance.</b> Chance × prize, added up. Pay more than that, on average, and you are donating the difference.</li>
+  </ul>
+  <div class="quizq" id="quizQ"></div>
+  <div class="opts" id="quizOpts"></div>
+  <div class="btns"><button class="ghost" id="quizNext">Next question</button><span id="quizScore" style="color:var(--muted)"></span></div>
+</section>
+
+<footer>Built by ADIN — <a href="https://adin-company.netlify.app">adin-company.netlify.app</a><br>
+Free and offline. Your numbers never leave this page.</footer>
+</div>
+
+<script>
+"use strict";
+// CORE-START
+function mulberry32(seed){let a=seed>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function gcd(a,b){a=Math.abs(a);b=Math.abs(b);while(b){const t=a%b;a=b;b=t;}return a||1;}
+function reduceFraction(n,d){if(d===0)return null;const g=gcd(n,d);return{n:n/g,d:d/g};}
+function fmtPct(p,digits){if(!isFinite(p))return"—";const d=digits==null?1:digits;const v=p*100;
+  if(v>0&&v<Math.pow(10,-d))return "<"+Math.pow(10,-d).toFixed(d)+"%";
+  if(v<100&&v>100-Math.pow(10,-d))return ">"+(100-Math.pow(10,-d)).toFixed(d)+"%";
+  return v.toFixed(d)+"%";}
+function oneIn(p){if(p<=0)return"never";if(p>=1)return"certain";const x=1/p;
+  return "1 in "+(x<10?x.toFixed(1):Math.round(x).toLocaleString("en-US"));}
+function clamp(x,lo,hi){return Math.min(hi,Math.max(lo,x));}
+
+// Dice: exact distribution by convolution, counts as BigInt so nothing rounds.
+function diceDistribution(count,sides){
+  count=clamp(Math.round(count)||1,1,12);sides=clamp(Math.round(sides)||6,2,100);
+  let dist=new Map([[0,1n]]);
+  for(let i=0;i<count;i++){const next=new Map();
+    for(const[sum,c]of dist)for(let f=1;f<=sides;f++){const s=sum+f;next.set(s,(next.get(s)||0n)+c);}
+    dist=next;}
+  const total=BigInt(sides)**BigInt(count);
+  const rows=[...dist.entries()].sort((a,b)=>a[0]-b[0]).map(([sum,c])=>({sum,count:c,prob:Number(c)/Number(total)}));
+  const mean=count*(sides+1)/2;
+  const variance=count*(sides*sides-1)/12;
+  let most=rows[0];for(const r of rows)if(r.count>most.count)most=r;
+  return{count,sides,total,rows,mean,variance,sd:Math.sqrt(variance),most};
+}
+function diceProbAtLeast(dist,target){let p=0;for(const r of dist.rows)if(r.sum>=target)p+=r.prob;return p;}
+function diceProbExactly(dist,target){const r=dist.rows.find(r=>r.sum===target);return r?r.prob:0;}
+function simulateDice(count,sides,runs,rng){
+  const tally=new Map();let sumTotal=0;
+  for(let i=0;i<runs;i++){let s=0;for(let d=0;d<count;d++)s+=1+Math.floor(rng()*sides);
+    tally.set(s,(tally.get(s)||0)+1);sumTotal+=s;}
+  return{tally,runs,mean:runs?sumTotal/runs:0};
+}
+
+// Binomial (coins): stable iterative PMF, no factorials to overflow.
+function binomialPmf(n,p){
+  n=clamp(Math.round(n)||0,0,1000);p=clamp(p,0,1);
+  if(n===0)return[1];
+  if(p===0)return Array.from({length:n+1},(_,k)=>k===0?1:0);
+  if(p===1)return Array.from({length:n+1},(_,k)=>k===n?1:0);
+  const pmf=new Array(n+1);pmf[0]=Math.pow(1-p,n);
+  for(let k=0;k<n;k++)pmf[k+1]=pmf[k]*((n-k)/(k+1))*(p/(1-p));
+  return pmf;
+}
+function probAtLeast(pmf,k){let s=0;for(let i=Math.max(0,k);i<pmf.length;i++)s+=pmf[i];return clamp(s,0,1);}
+// Exact chance a run of `streak` heads appears somewhere in n flips (DP over current run).
+function streakProb(n,streak,p){
+  n=Math.round(n);streak=Math.round(streak);p=clamp(p,0,1);
+  if(streak<=0)return 1;if(n<streak)return 0;if(p===0)return 0;if(p===1)return 1;
+  let state=new Array(streak).fill(0);state[0]=1;let done=0;
+  for(let i=0;i<n;i++){const next=new Array(streak).fill(0);
+    for(let run=0;run<streak;run++){const mass=state[run];if(!mass)continue;
+      next[0]+=mass*(1-p);
+      if(run+1>=streak)done+=mass*p;else next[run+1]+=mass*p;}
+    state=next;}
+  return clamp(done,0,1);
+}
+
+// Cards: exact hypergeometric with BigInt combinations.
+function chooseBig(n,k){n=BigInt(n);k=BigInt(k);if(k<0n||k>n)return 0n;if(k>n-k)k=n-k;
+  let r=1n;for(let i=0n;i<k;i++)r=r*(n-i)/(i+1n);return r;}
+function hypergeometric(deckSize,wanted,draw){
+  const rows=[];const total=chooseBig(deckSize,draw);
+  const lo=Math.max(0,draw-(deckSize-wanted)),hi=Math.min(wanted,draw);
+  for(let k=lo;k<=hi;k++){const c=chooseBig(wanted,k)*chooseBig(deckSize-wanted,draw-k);
+    rows.push({k,count:c,prob:Number(c)/Number(total)});}
+  const expected=draw*wanted/deckSize;
+  const atLeastOne=1-(rows.find(r=>r.k===0)?rows.find(r=>r.k===0).prob:0);
+  return{rows,total,expected,atLeastOne};
+}
+
+// Birthday paradox.
+function birthdayProb(people,days){
+  days=days||365;people=Math.round(people);
+  if(people<=1)return 0;if(people>days)return 1;
+  let noMatch=1;for(let i=0;i<people;i++)noMatch*=(days-i)/days;
+  return 1-noMatch;
+}
+function peopleForProb(target,days){let n=1;while(birthdayProb(n,days)<target&&n<=(days||365)+1)n++;return n;}
+function simulateBirthdays(people,rooms,rng){
+  let hits=0;
+  for(let r=0;r<rooms;r++){const seen=new Set();let hit=false;
+    for(let i=0;i<people;i++){const d=Math.floor(rng()*365);if(seen.has(d)){hit=true;break;}seen.add(d);}
+    if(hit)hits++;}
+  return rooms?hits/rooms:0;
+}
+
+// Expected value / fair price.
+function expectedValue(outcomes){let ev=0;for(const o of outcomes)ev+=clamp(o.prob,0,1)*o.payoff;return ev;}
+function gameAnalysis(chancePct,prize,price){
+  const p=clamp(chancePct/100,0,1);
+  const ev=expectedValue([{prob:p,payoff:prize},{prob:1-p,payoff:0}]);
+  const edge=price>0?(price-ev)/price:0;
+  return{p,ev,fairPrice:ev,edge,after100:100*(ev-price),netPerPlay:ev-price};
+}
+function atLeastOneIn(p,tries){return 1-Math.pow(1-clamp(p,0,1),Math.max(0,Math.round(tries)));}
+function expectedWait(p){return p>0?1/p:Infinity;}
+
+const QUIZ_FACTS=[
+ {q:"Two fair dice: which sum is most likely?",opts:["6","7","8","All sums are equal"],a:1,
+  why:"6 of the 36 equally likely rolls sum to 7 — more than any other sum."},
+ {q:"A fair coin landed heads 5 times in a row. Next flip?",opts:["Tails is due","Heads is hot","Still 50/50","Depends on the coin's mood"],a:2,
+  why:"Independent flips have no memory. The streak was unlikely before it started; the next flip is not."},
+ {q:"23 people in a room. Chance two share a birthday?",opts:["About 6%","About 23%","About 51%","About 90%"],a:2,
+  why:"23 people make 253 pairs, and any pair can match — that is the paradox."},
+ {q:"You draw 5 cards from 52. Chance of at least one ace?",opts:["About 8%","About 34%","About 50%","About 77%"],a:1,
+  why:"Exact hypergeometric maths: about 34.1%. One card is 4/52, but five draws without replacement add up fast."},
+ {q:"A game pays $5 with a 1-in-6 chance. Fair price to play?",opts:["$5.00","$1.00","About $0.83","About $0.17"],a:2,
+  why:"Expected value = (1/6) × $5 ≈ $0.83. Pay $1 and the house keeps about 17¢ per play on average."},
+ {q:"Roll one die 600 times. How many sixes, roughly?",opts:["Exactly 100, guaranteed","Around 100, give or take ~9","Around 60","Impossible to say anything"],a:1,
+  why:"Expected 100, standard deviation about 9.1. Simulation crawls toward the exact value, never lands on it by promise."}
+];
+function makeQuiz(seed){
+  const rng=mulberry32(seed);const items=QUIZ_FACTS.map(f=>{
+    const order=f.opts.map((_,i)=>i);
+    for(let i=order.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+    return{q:f.q,why:f.why,opts:order.map(i=>f.opts[i]),a:order.indexOf(f.a)};});
+  for(let i=items.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[items[i],items[j]]=[items[j],items[i]];}
+  return items;
+}
+// CORE-END
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function barRows(rows,maxProb){
+  return rows.map(r=>`<div class="row"><div class="lab">${esc(r.label)}</div>
+    <div class="track"><div class="fill" style="width:${maxProb?Math.max(0.6,r.prob/maxProb*100):0}%"></div>
+    ${r.sim!=null?`<div class="simmark" style="left:calc(${maxProb?r.sim/maxProb*100:0}% - 1px)"></div>`:""}</div>
+    <div class="val">${fmtPct(r.prob)}${r.sim!=null?" · sim "+fmtPct(r.sim):""}</div></div>`).join("");
+}
+
+// --- Dice ---
+let diceSim=null;
+function renderDice(){
+  const count=+$("dCount").value,sides=+$("dSides").value;
+  const dist=diceDistribution(count,sides);
+  let target=clamp(Math.round(+$("dTarget").value)||dist.most.sum,count,count*sides);
+  $("dTarget").min=count;$("dTarget").max=count*sides;
+  const pAtLeast=diceProbAtLeast(dist,target),pExact=diceProbExactly(dist,target);
+  $("dMost").textContent=dist.most.sum+"  ("+fmtPct(dist.most.prob)+")";
+  $("dMean").textContent=dist.mean.toFixed(2);
+  $("dAtLeast").textContent=fmtPct(pAtLeast);
+  $("dAtLeastK").textContent="chance of "+target+" or more ("+oneIn(pAtLeast)+")";
+  $("dExact").textContent=fmtPct(pExact);
+  $("dExactK").textContent="chance of exactly "+target+" ("+oneIn(pExact)+")";
+  const maxP=Math.max(...dist.rows.map(r=>r.prob));
+  $("dChart").innerHTML=barRows(dist.rows.map(r=>({label:r.sum,prob:r.prob,
+    sim:diceSim&&diceSim.count===count&&diceSim.sides===sides?(diceSim.tally.get(r.sum)||0)/diceSim.runs:null})),maxP);
+  $("dVerdict").innerHTML="<b>"+count+" × d"+sides+":</b> "+dist.total.toLocaleString("en-US")+
+    " equally likely rolls. Sums near "+dist.mean.toFixed(1)+" have the most ways to happen, so they win most often. "+
+    "Spread (standard deviation) is about "+dist.sd.toFixed(2)+".";
+}
+$("dSim").addEventListener("click",()=>{
+  const count=+$("dCount").value,sides=+$("dSides").value,runs=+$("dRuns").value;
+  const sim=simulateDice(count,sides,runs,Math.random);
+  diceSim={...sim,count,sides};
+  const dist=diceDistribution(count,sides);
+  let worst=0,worstSum=null;
+  for(const r of dist.rows){const s=(sim.tally.get(r.sum)||0)/runs;const d=Math.abs(s-r.prob);
+    if(d>worst){worst=d;worstSum=r.sum;}}
+  $("dSimNote").textContent=runs.toLocaleString("en-US")+" rolls done · simulated average "+sim.mean.toFixed(2)+
+    " (exact "+dist.mean.toFixed(2)+") · biggest gap "+(worst*100).toFixed(2)+" points at sum "+worstSum+
+    ". More rolls, smaller gap — that is the law of large numbers.";
+  renderDice();
+});
+["dCount","dSides","dTarget"].forEach(id=>$(id).addEventListener("input",()=>{diceSim=null;$("dSimNote").textContent="";renderDice();}));
+
+// --- Coin ---
+function renderCoin(){
+  const n=clamp(Math.round(+$("cFlips").value)||20,1,200);
+  const k=clamp(Math.round(+$("cHeads").value)||0,0,n);
+  const streak=clamp(Math.round(+$("cStreak").value)||5,1,30);
+  const p=+$("cBias").value/100;
+  $("cBiasV").textContent=$("cBias").value+"%";
+  const pmf=binomialPmf(n,p);
+  const pAtLeast=probAtLeast(pmf,k),pExact=pmf[k]||0,pStreak=streakProb(n,streak,p);
+  $("cAtLeast").textContent=fmtPct(pAtLeast);
+  $("cAtLeastK").textContent="chance of "+k+"+ heads in "+n+" flips ("+oneIn(pAtLeast)+")";
+  $("cExactly").textContent=fmtPct(pExact);
+  $("cExactlyK").textContent="chance of exactly "+k+" heads";
+  $("cExpected").textContent=(n*p).toFixed(1);
+  $("cStreakP").textContent=fmtPct(pStreak);
+  $("cStreakK").textContent="chance a run of "+streak+" heads appears in "+n+" flips";
+  const maxP=Math.max(...pmf);
+  const rows=pmf.map((prob,i)=>({label:i,prob})).filter(r=>r.prob>0.0005||r.label===k);
+  $("cChart").innerHTML=barRows(rows,maxP);
+  $("cVerdict").innerHTML="<b>No memory, no mercy:</b> whatever happened before, the next flip is heads with chance "+
+    fmtPct(p,0)+". Yet a run of "+streak+" heads somewhere in "+n+" flips happens "+fmtPct(pStreak)+
+    " of the time — streaks are normal, not a sign.";
+}
+["cFlips","cHeads","cStreak","cBias"].forEach(id=>$(id).addEventListener("input",renderCoin));
+
+// --- Cards ---
+function renderCards(){
+  const wanted=+$("kKind").value;
+  const draw=clamp(Math.round(+$("kDraw").value)||5,1,52);
+  const name=$("kKind").selectedOptions[0].textContent.split(" (")[0].toLowerCase();
+  const h=hypergeometric(52,wanted,draw);
+  const pNone=(h.rows.find(r=>r.k===0)||{prob:0}).prob;
+  const pAll=(h.rows.find(r=>r.k===draw)||{prob:0}).prob;
+  $("kAtLeastOne").textContent=fmtPct(h.atLeastOne);
+  $("kNone").textContent=fmtPct(pNone);
+  $("kExpected").textContent=h.expected.toFixed(2);
+  $("kAll").textContent=fmtPct(pAll,2);
+  $("kAllK").textContent="chance all "+draw+" cards are "+name+" ("+oneIn(pAll)+")";
+  const maxP=Math.max(...h.rows.map(r=>r.prob));
+  $("kChart").innerHTML=barRows(h.rows.map(r=>({label:r.k,prob:r.prob})),maxP);
+  $("kVerdict").innerHTML="<b>Drawing "+draw+" cards:</b> at least one of the "+wanted+" "+name+
+    " shows up "+fmtPct(h.atLeastOne)+" of the time ("+oneIn(h.atLeastOne)+"). "+
+    "Each card taken changes the deck — that is why this is not just "+draw+" × "+wanted+"/52.";
+}
+["kKind","kDraw"].forEach(id=>$(id).addEventListener("input",renderCards));
+
+// --- Birthday ---
+function renderBirthday(){
+  const n=+$("bPeople").value;
+  $("bPeopleV").textContent=n;
+  const p=birthdayProb(n);
+  $("bProb").textContent=fmtPct(p);
+  $("bPairs").textContent=(n*(n-1)/2).toLocaleString("en-US");
+  $("bFor99").textContent=peopleForProb(0.99)+" people";
+  const marks=[10,23,30,40,50,57,70];
+  $("bChart").innerHTML=barRows(marks.map(m=>({label:m,prob:birthdayProb(m)})),1);
+  $("bSimNote").textContent="";
+}
+$("bPeople").addEventListener("input",renderBirthday);
+$("bSim").addEventListener("click",()=>{
+  const n=+$("bPeople").value;
+  const share=simulateBirthdays(n,10000,Math.random);
+  $("bSimNote").textContent="10,000 simulated rooms of "+n+": a shared birthday in "+fmtPct(share)+
+    " of them (exact maths: "+fmtPct(birthdayProb(n))+").";
+});
+
+// --- Fair price ---
+function money(x){const s=x<0?"−$":"$";return s+Math.abs(x).toFixed(2);}
+function renderFair(){
+  const g=gameAnalysis(+$("fChance").value||0,+$("fPrize").value||0,+$("fPrice").value||0);
+  $("fEV").textContent=money(g.ev);
+  $("fFair").textContent=money(g.fairPrice);
+  $("fEdge").textContent=fmtPct(g.edge);
+  $("f100").textContent=(g.after100<0?"−$":"+$")+Math.abs(g.after100).toFixed(2);
+  const verdict=g.netPerPlay>0.0005?"<b>Good deal for the player</b> — on average you gain "+money(g.netPerPlay)+" per play. Whoever offers this loses money in the long run."
+    :g.netPerPlay<-0.0005?"<b>The house wins slowly.</b> You lose "+money(-g.netPerPlay)+" per play on average ("+fmtPct(g.edge)+" of the price). One play can still win — 10,000 plays almost cannot."
+    :"<b>Perfectly fair.</b> Price equals expected value; in the long run nobody gains.";
+  $("fVerdict").innerHTML=verdict;
+}
+["fChance","fPrize","fPrice"].forEach(id=>$(id).addEventListener("input",renderFair));
+
+// --- Quiz ---
+let quiz=makeQuiz(Date.now()%100000),qi=0,qScore=0,qAnswered=false;
+function renderQuiz(){
+  const item=quiz[qi%quiz.length];qAnswered=false;
+  $("quizQ").textContent="Quiz "+(qi%quiz.length+1)+"/"+quiz.length+" — "+item.q;
+  $("quizOpts").innerHTML=item.opts.map((o,i)=>`<button class="opt" data-i="${i}">${esc(o)}</button>`).join("");
+  $("quizScore").textContent="Score: "+qScore;
+  document.querySelectorAll("#quizOpts .opt").forEach(btn=>btn.addEventListener("click",()=>{
+    if(qAnswered)return;qAnswered=true;
+    const picked=+btn.dataset.i;
+    document.querySelectorAll("#quizOpts .opt").forEach((b,i)=>{
+      if(i===item.a)b.classList.add("right");else if(i===picked)b.classList.add("wrong");});
+    if(picked===item.a)qScore++;
+    $("quizScore").textContent="Score: "+qScore+" — "+item.why;
+  }));
+}
+$("quizNext").addEventListener("click",()=>{qi++;if(qi%quiz.length===0){quiz=makeQuiz(Date.now()%100000);qScore=0;}renderQuiz();});
+
+renderDice();renderCoin();renderCards();renderBirthday();renderFair();renderQuiz();
+</script>
+</body>
+</html>
